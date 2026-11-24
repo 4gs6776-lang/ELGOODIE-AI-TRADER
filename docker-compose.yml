@@ -1,0 +1,46 @@
+# =============================================================================
+# ELGOODIE AI TRADER — root docker-compose (Phase 1: foundation only)
+# =============================================================================
+# Notes:
+#   * There is NO local database service here. The project uses a dedicated,
+#     separate Supabase project (NOT G-MedHub). Phase 1 does NOT connect to it,
+#     so no DB credentials are referenced and no migrations are run.
+#   * `ENABLE_LIVE_EXECUTION` stays false. Demo / paper trading only.
+#   * Backend reads DATABASE_* URLs only when provided; absent values mean the
+#     app starts without attempting any DB connection.
+# =============================================================================
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: elgoodie-backend
+    env_file:
+      - .env
+    environment:
+      - APP_ENV=development
+      - ENABLE_LIVE_EXECUTION=false
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    # No database dependency in Phase 1 (external Supabase, intentionally not connected).
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://localhost:8000/api/v1/health'); sys.exit(0)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: elgoodie-frontend
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
