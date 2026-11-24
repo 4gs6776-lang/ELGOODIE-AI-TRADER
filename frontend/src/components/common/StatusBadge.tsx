@@ -13,10 +13,20 @@ export default function StatusBadge({ state }: StatusBadgeProps) {
       </span>
     );
   }
+  if (state.kind === "not_configured") {
+    return (
+      <span
+        className="badge badge-warn"
+        title="VITE_API_BASE_URL is not set for this deployment"
+      >
+        <span className="dot" /> Backend not configured
+      </span>
+    );
+  }
   if (state.kind === "offline") {
     return (
       <span className="badge badge-danger" title={state.message}>
-        <span className="dot" /> Backend offline
+        <span className="dot" /> Backend not connected yet
       </span>
     );
   }

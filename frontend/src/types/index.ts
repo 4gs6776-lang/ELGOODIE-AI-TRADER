@@ -34,4 +34,5 @@ export interface HealthResponse {
 export type HealthState =
   | { kind: "loading" }
   | { kind: "ok"; data: HealthResponse }
-  | { kind: "offline"; message: string };
+  | { kind: "offline"; message: string }
+  | { kind: "not_configured" };

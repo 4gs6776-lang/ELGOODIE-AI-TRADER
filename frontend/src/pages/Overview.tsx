@@ -47,6 +47,20 @@ export default function Overview() {
                 {formatUtc(state.data.timestamp)}
               </div>
             </>
+          ) : state.kind === "not_configured" ? (
+            <>
+              <div className="stat-label">Backend</div>
+              <div className="stat-value" style={{ color: "var(--status-warn)" }}>
+                NOT CONFIGURED
+              </div>
+              <div className="muted" style={{ marginTop: "0.5rem" }}>
+                No backend URL is set for this deployment.
+              </div>
+              <div className="muted">
+                Set <code>VITE_API_BASE_URL</code> in your Vercel project
+                environment variables to your backend URL, then redeploy.
+              </div>
+            </>
           ) : state.kind === "offline" ? (
             <>
               <div className="stat-label">Backend</div>
@@ -54,7 +68,20 @@ export default function Overview() {
                 OFFLINE
               </div>
               <div className="muted" style={{ marginTop: "0.5rem" }}>
-                Start the backend: <code>uvicorn app.main:app --port 8000</code>
+                Backend not connected yet.
+              </div>
+              <div className="muted">
+                {import.meta.env.DEV ? (
+                  <>
+                    Start the backend:{" "}
+                    <code>uvicorn app.main:app --port 8000</code>
+                  </>
+                ) : (
+                  <>
+                    Could not reach the backend. Verify it is deployed and that{" "}
+                    <code>VITE_API_BASE_URL</code> points to a reachable URL.
+                  </>
+                )}
               </div>
             </>
           ) : (
